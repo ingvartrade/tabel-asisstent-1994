@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+*_preview.stl
+*_section.stl
+*_views.png
+*_section_views.png
+_hero_raw.png
