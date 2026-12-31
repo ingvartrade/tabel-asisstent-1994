@@ -6,7 +6,7 @@ Follow this exact sequence so every gear, wire harness, and screw boss remains r
 
 ## Pre-Assembly Preparation
 
-1. **Pre-thread all 12 printed M3 bosses:** turn one `M3x6` screw 3-4 turns into each boss and remove it (`4` in `PRINT_02` base corners, `4` in `PRINT_05` floor flange, `4` in `PRINT_05` rear cover corners). Blow away loose plastic dust.
+1. **Pre-tap all 12 anti-strip 3-lobe M3 bosses by hand:** turn one `M3x6` screw slowly into each trilobular boss (`4` in `PRINT_02` base corners, `2` in `PRINT_04A` bottom neck shaft, `2` in `PRINT_05` floor bosses, `4` in `PRINT_05` rear cover corners) and back it out. The 3 internal crush ribs (`Ø2.48 mm` core) let the steel screw cut full-depth `4.0-4.2 mm` (8+ turns) of locking threads directly into PLA+ with zero inserts or nuts. Tighten by hand only; avoid electric screwdrivers.
 2. **Center the SG-90 servo before mounting:** flash `firmware/esp32_deskbot/deskbot_1984_test.ino` (or command `90°` on a servo tester) so the servo shaft sits at exact dead-center (`90°`).
 3. **Install the 16T pinion gear (`PRINT_03`):** trim one side of the included single-arm white `SG-90` horn if needed so it nests inside the underside pocket of `PRINT_03`, fasten the horn onto the centered servo shaft with the small central screw included with the `SG-90`, and press `PRINT_03` firmly over the horn.
 
@@ -49,7 +49,7 @@ Do **not** glue `PRINT_04A` and `PRINT_04B` before placing `PRINT_04A` through t
    - Seat the `DFRobot MAX98357` amplifier into its side bracket next to the speaker.
    - Seat the `DFRobot Gravity DFR0030` capacitive touch sensor face-up inside the ceiling pocket (`30.8 x 22.8 mm`) with double-sided tape, connector facing the rear.
 4. **Install the `ESP32 DevKit 30-pin` PINS UP:**
-   - Slide the ESP32 onto the horizontal shelf (`Z = 70 mm`) with **header pins facing UP** and the **`microUSB` port facing LEFT** into the recessed left-wall service bay. The open U-cutout in the shelf clears the metal WROOM RF shield and underside solder joints.
+   - Drop the ESP32 onto the four built-in `Ø2.50 mm` self-aligning locating pegs on the horizontal shelf (`Z = 70 mm`) with **header pins facing UP** and the **`microUSB` port facing LEFT** into the recessed left-wall service bay (zero extra M2.5 screws needed). The open U-cutout in the shelf clears the metal WROOM RF shield and underside solder joints.
    - Check through the left-side recessed cutout that a `microUSB` plug inserts smoothly without rubbing.
 5. **Plug in all harnesses and clip into wall raceways:**
    - Bring the `5V`, `GND`, and `PWM` wires up through the `11 x 18 mm` right-side pass-through window in the ESP32 shelf and plug them onto `VIN`, `GND`, and `GPIO 13`.
@@ -67,8 +67,9 @@ Do **not** glue `PRINT_04A` and `PRINT_04B` before placing `PRINT_04A` through t
 
 | Joint | Screw Spec | Quantity |
 | :--- | :--- | :-: |
-| Base bottom plate (`PRINT_01`) -> Base plinth (`PRINT_02`) | `M3x6 mm` | 4 |
-| CRT head floor (`PRINT_05`) -> Neck top flange (`PRINT_04A`) | `M3x6 mm` | 4 |
-| CRT rear cover (`PRINT_06`) -> CRT head shell (`PRINT_05`) | `M3x6 mm` | 4 |
+| Base bottom plate (`PRINT_01`) -> Base plinth (`PRINT_02`) | `M3x6 mm` (`4.2 mm` trilobe grip) | 4 |
+| 24T neck gear (`PRINT_04B`) -> Neck shaft (`PRINT_04A`) | `M3x6 mm` (`4.0 mm` trilobe grip) | 2 |
+| Neck top flange (`PRINT_04A`) -> CRT head floor (`PRINT_05`) | `M3x6 mm` (`4.2 mm` trilobe grip) | 2 |
+| CRT rear cover (`PRINT_06`) -> CRT head shell (`PRINT_05`) | `M3x6 mm` (`4.2 mm` trilobe grip) | 4 |
 | SG-90 servo ears + pinion horn | Included in SG-90 bag | 3 |
-| **Total structural screws** | **`M3x6 mm` only** | **12** |
+| **Total structural screws** | **`M3x6 mm` only (zero inserts/nuts)** | **12** |

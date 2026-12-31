@@ -5,10 +5,15 @@ from bd_warehouse.gear import SpurGear
 from bd_warehouse.fastener import SocketHeadCapScrew
 
 # ==============================================================================
-# DESKBOT 1984 v2.0 — OPEN-SOURCE PRODUCTION CAD (Build123d)
+# DESKBOT 1984 v2.1 — OPEN-SOURCE PRODUCTION CAD (Build123d)
 # Retro 1984 Macintosh Voice Desk Companion (ESP32 + I2S Voice + 16T:24T Pan)
 #
-# Key v2.0 Upgrades:
+# Key v2.1 Upgrades:
+#   - Anti-strip 3-lobe self-locking M3 bosses (Ø2.48 mm crush ribs + Ø3.06 mm
+#     plastic-relief flutes + 45-deg lead-in chamfers, 4.0-4.2 mm engagement) on
+#     ALL 12 M3x6 screw joints -> screws cut full-depth threads in PLA+ and stay
+#     locked without brass inserts or extra nuts!
+#   - Built-in Ø2.50 mm ESP32 locating pegs + tighter Ø1.56 mm SG-90 pilot holes
 #   - Sculpted 1984 stepped retro keyboard bar (45-deg self-supporting keys)
 #   - Self-centering rabbet alignment lip on removable CRT rear cover (PRINT_06)
 #   - Recessed left-side microUSB bay + right-side decorative cooling louvers
@@ -20,6 +25,29 @@ from bd_warehouse.fastener import SocketHeadCapScrew
 #     support-free C-clip raceways!
 #   - Single fastener standard across entire robot: 12x M3x6 (Botland NSZ-07804)
 # ==============================================================================
+import math
+
+def make_m3_trilobe_cutter(depth, chamfer_at_top=False, chamfer_at_bottom=False):
+    """3-lobe anti-strip self-locking M3 bore cutter (Ø2.48 mm crush core + 3x Ø3.06 mm relief flutes).
+    Screw cuts full-depth M3x0.5 threads into 3 solid 120-deg PLA+ ribs while displaced plastic
+    flows into the 3 flutes -> high torque retention, zero cracking, zero inserts/nuts needed!
+    Extends 0.15 mm past Z = 0 to prevent coplanar boolean skin artifacts at the entry mouth.
+    """
+    with BuildPart() as pc:
+        with BuildSketch(Plane.XY.offset(-0.15)):
+            Circle(1.24)  # Ø2.48 mm inscribed crush diameter (= M3 minor root Ø2.46 mm)
+            for deg in (0.0, 120.0, 240.0):
+                rad = math.radians(deg)
+                with Locations((0.88 * math.cos(rad), 0.88 * math.sin(rad))):
+                    Circle(0.65)  # Outer relief flute reaches R = 1.53 mm (Ø3.06 mm)
+        extrude(amount=depth + 0.15)
+        if chamfer_at_bottom:
+            with Locations((0, 0, 0.25)):
+                Cone(bottom_radius=2.04, top_radius=1.24, height=0.80)
+        if chamfer_at_top:
+            with Locations((0, 0, depth - 0.25)):
+                Cone(bottom_radius=1.24, top_radius=2.04, height=0.80)
+    return pc.part
 
 REPO_ROOT = r"c:\Users\Admin\Downloads\papa kniga\deskbot-1984"
 STL_DIR = os.path.join(REPO_ROOT, "cad", "stl", "individual")
@@ -134,22 +162,25 @@ with BuildPart() as p_bot:
         with Locations((-20.0, -2.0), (20.0, -2.0)):
             RectangleRounded(16.4, 38.4, 3.2)
     extrude(amount=1.2, mode=Mode.SUBTRACT)
-    # 4x M3 clearance holes + 1.0 mm underside counterbores for NSZ-07804 M3x6 pan-head screws
+    # 4x M3 clearance holes + 1.2 mm underside counterbores (gives 4.2 mm = 8.4 full M3 turns in PRINT_02!)
     with BuildSketch(Plane.XY.offset(FOOT_H - 0.5)):
         with Locations(*BASE_SCREW_PTS):
-            Circle(1.7)
+            Circle(1.65)
     extrude(amount=PLATE_T + 1.0, mode=Mode.SUBTRACT)
     with BuildSketch(Plane.XY.offset(FOOT_H - 0.5)):
         with Locations(*BASE_SCREW_PTS):
-            Circle(3.3)
-    extrude(amount=1.5, mode=Mode.SUBTRACT)
+            Circle(3.4)
+    extrude(amount=1.7, mode=Mode.SUBTRACT)
 
-    # SG-90 Pan Servo Mounting Posts (Z = 11.0..27.1; Ø1.76 mm pilot holes for included SG-90 screws!)
+    # SG-90 Pan Servo Mounting Posts (Z = 11.0..27.1; tight Ø1.56 mm pilot + lead-in chamfer for SG-90 screws!)
     with BuildSketch(Plane.XY.offset(BASE_Z0)):
         with Locations((-PAN_CD, -5.9 - 13.75), (-PAN_CD, -5.9 + 13.75)):
             Rectangle(12.2, 5.0)
-            Circle(0.88, mode=Mode.SUBTRACT)
+            Circle(0.78, mode=Mode.SUBTRACT)
     extrude(amount=27.1 - BASE_Z0)
+    for sy in (-5.9 - 13.75, -5.9 + 13.75):
+        with Locations((-PAN_CD, sy, 27.1 - 0.35)):
+            Cone(bottom_radius=0.78, top_radius=1.18, height=0.70, mode=Mode.SUBTRACT)
 
     # 1) LiPo 3.7V Battery Cradle (AKU-15606 Akyga 620mAh 40x20x8.5 mm -> inner 41.4 x 21.0 mm)
     with BuildSketch(Plane.XY.offset(BASE_Z0)):
@@ -230,12 +261,14 @@ with BuildPart() as p_base:
         RectangleRounded(BASE_W - 2 * WALL, BASE_D - 2 * WALL, 3.5)
     extrude(amount=(BASE_H - 3.0) + 0.5, mode=Mode.SUBTRACT)
 
-    # 4x M3 Self-Tapping PLA Bosses (Ø2.70 mm pilot hole -> tight direct M3x6 grip in PLA!)
+    # 4x Reinforced Ø8.6 mm M3 Anti-Strip 3-Lobe Self-Locking Bosses (zero inserts/nuts needed!)
     with BuildSketch(Plane.XY.offset(BASE_Z0)):
         with Locations(*BASE_SCREW_PTS):
-            Circle(4.0)
-            Circle(1.35, mode=Mode.SUBTRACT)
+            Circle(4.3)
     extrude(amount=BASE_H - 3.0)
+    m3_base_cutter = make_m3_trilobe_cutter(10.0, chamfer_at_bottom=True)
+    for (sx, sy) in BASE_SCREW_PTS:
+        add(m3_base_cutter.moved(Pos(sx, sy, BASE_Z0)), mode=Mode.SUBTRACT)
 
     # Top central circular bearing bore for neck turntable shaft (Ø25.1 mm)
     with BuildSketch(Plane.XY.offset(BASE_Z1 - 4.0)):
@@ -383,20 +416,19 @@ with BuildPart() as p_neck_shaft:
         Cone(bottom_radius=NECK_BORE_R, top_radius=NECK_BORE_R + 1.2, height=1.2, mode=Mode.SUBTRACT)
     with Locations((0, 0, PAN_GEAR_Z0 + 0.6)):
         Cone(bottom_radius=NECK_BORE_R + 1.2, top_radius=NECK_BORE_R, height=1.2, mode=Mode.SUBTRACT)
-    # 2x M3 Clearance Holes + 1.0 mm Counterbores in Upper Flange (for M3x6!)
+    # 2x M3 Clearance Holes + 1.2 mm Counterbores in Upper Flange (4.2 mm = 8.4 full M3 turns in PRINT_05!)
     with BuildSketch(Plane.XY.offset(NECK_FLANGE_Z0 - 0.5)):
         with Locations((-NECK_SCREW_X, 0.0), (NECK_SCREW_X, 0.0)):
-            Circle(1.7)
+            Circle(1.65)
     extrude(amount=(CRT_Z0 - NECK_FLANGE_Z0) + 1.0, mode=Mode.SUBTRACT)
     with BuildSketch(Plane.XY.offset(NECK_FLANGE_Z0 - 0.5)):
         with Locations((-NECK_SCREW_X, 0.0), (NECK_SCREW_X, 0.0)):
             Circle(3.3)
-    extrude(amount=1.5, mode=Mode.SUBTRACT)
-    # 2x M3 Self-Tapping PLA Pilot Holes (Ø2.70 mm) in bottom of shaft
-    with BuildSketch(Plane.XY.offset(PAN_GEAR_Z0 - 0.2)):
-        with Locations((0.0, -NECK_GEAR_SCREW_Y), (0.0, NECK_GEAR_SCREW_Y)):
-            Circle(1.35)
-    extrude(amount=8.0, mode=Mode.SUBTRACT)
+    extrude(amount=1.7, mode=Mode.SUBTRACT)
+    # 2x M3 Anti-Strip 3-Lobe Self-Locking Bores in bottom of shaft (locks 24T gear rock-solid!)
+    m3_gear_cutter = make_m3_trilobe_cutter(8.0, chamfer_at_bottom=True)
+    for sy in (-NECK_GEAR_SCREW_Y, NECK_GEAR_SCREW_Y):
+        add(m3_gear_cutter.moved(Pos(0.0, sy, PAN_GEAR_Z0)), mode=Mode.SUBTRACT)
 
 assert len(p_neck_shaft.solids()) == 1
 neck_flange_shaft = p_neck_shaft.part
@@ -459,11 +491,11 @@ with BuildPart() as p_crt_front:
         with Locations((bx, 22.5, bz)):
             Box(8.6, 9.0, 8.6)
 
-    # 2) 2x Internal M3 Neck-Mounting Bosses rising from CRT floor (Z = 56.8..63.0)
+    # 2) 2x Reinforced Ø8.6 mm Internal M3 Neck-Mounting Bosses rising from CRT floor (Z = 56.8..64.0)
     with BuildSketch(Plane.XY.offset(CRT_Z0 + WALL - 0.2)):
         with Locations((-NECK_SCREW_X, 0.0), (NECK_SCREW_X, 0.0)):
-            Circle(4.0)
-    extrude(amount=6.4)
+            Circle(4.3)
+    extrude(amount=7.4)
 
     # 3) OLED 0.96" 4x Standoff Bosses + Built-In Ø1.80 mm Self-Aligning Pegs (ZERO M2 screws needed!)
     for ox in (-11.75, 11.75):
@@ -499,6 +531,12 @@ with BuildPart() as p_crt_front:
                        (ESP32_X - 24.5, ESP32_Y + 11.5), (ESP32_X + 24.5, ESP32_Y + 11.5)):
             Circle(2.4)
     extrude(amount=2.5)
+    # Built-in Ø2.50 mm ESP32 Self-Aligning Locating Pegs (ZERO extra M2.5 screws needed!)
+    with BuildSketch(Plane.XY.offset(ESP32_SHELF_Z + 5.0)):
+        with Locations((ESP32_X - 24.5, ESP32_Y - 11.5), (ESP32_X + 24.5, ESP32_Y - 11.5),
+                       (ESP32_X - 24.5, ESP32_Y + 11.5), (ESP32_X + 24.5, ESP32_Y + 11.5)):
+            Circle(1.25)
+    extrude(amount=2.2)
 
     # 5B) DFRobot MAX98357 I2S Amp Rear-Right Accessible Deck (Z = 96.0, Y = +10.0)
     with Locations((26.65, AMP_Y, AMP_SHELF_Z + 1.25)):
@@ -553,11 +591,10 @@ with BuildPart() as p_crt_front:
         Circle(NECK_BORE_R + 0.5)
     extrude(amount=WALL + 2.0, mode=Mode.SUBTRACT)
 
-    # 2x M3 Self-Tapping PLA Pilot Holes (Ø2.70 mm) for neck bolts
-    with BuildSketch(Plane.XY.offset(CRT_Z0 - 0.5)):
-        with Locations((-NECK_SCREW_X, 0.0), (NECK_SCREW_X, 0.0)):
-            Circle(1.35)
-    extrude(amount=9.5, mode=Mode.SUBTRACT)
+    # 2x M3 Anti-Strip 3-Lobe Self-Locking Bores for neck bolts (8.4 full M3 turns!)
+    m3_neck_cutter = make_m3_trilobe_cutter(9.5, chamfer_at_bottom=True)
+    for sx in (-NECK_SCREW_X, NECK_SCREW_X):
+        add(m3_neck_cutter.moved(Pos(sx, 0.0, CRT_Z0)), mode=Mode.SUBTRACT)
 
     # Front CRT Bezel Recess (-Y face) + subtle retro badge recess in bottom-left corner
     with Locations((0, -32.4, SCREEN_ZC)):
@@ -585,10 +622,11 @@ with BuildPart() as p_crt_front:
         RectangleRounded(16.4, 10.4, 2.0)
     extrude(amount=1.0, mode=Mode.SUBTRACT)
 
-    # 4x Rear Cover M3 Self-Tapping PLA Pilot Holes (Ø2.70 mm)
+    # 4x Rear Cover M3 Anti-Strip 3-Lobe Self-Locking Bores (8.4 full M3 turns in PLA+!)
+    m3_back_cutter = make_m3_trilobe_cutter(9.2, chamfer_at_bottom=True)
     for (sx, sz) in CRT_SCREW_PTS:
-        with Locations(Pos(sx, 22.8, sz) * Rot(90, 0, 0)):
-            Cylinder(radius=1.35, height=10.0, mode=Mode.SUBTRACT)
+        # Cutter local +Z points along -Y (into gusset block), mouth at Y = CRT_SPLIT_Y (+27.0)
+        add(m3_back_cutter.moved(Pos(sx, CRT_SPLIT_Y, sz) * Rot(90, 0, 0)), mode=Mode.SUBTRACT)
 
     # SPH0645LM4H Inner Rectangular Pocket (17.6 x 13.6 mm)
     with Locations((MIC_X, -28.1, FASCIA_ZC)):
@@ -609,13 +647,6 @@ with BuildPart() as p_crt_front:
     # Touch Sensor Rear Cable Exit Slot on +Y side of top ceiling pocket
     with Locations((0, 12.2, CRT_Z1 - WALL - 1.8)):
         Box(13.0, 4.5, 4.5, mode=Mode.SUBTRACT)
-
-    # 4x ESP32 M2.5 Standoff Pilot Holes
-    with BuildSketch(Plane.XY.offset(ESP32_SHELF_Z + 2.0)):
-        with Locations((ESP32_X - 24.5, ESP32_Y - 11.5), (ESP32_X + 24.5, ESP32_Y - 11.5),
-                       (ESP32_X - 24.5, ESP32_Y + 11.5), (ESP32_X + 24.5, ESP32_Y + 11.5)):
-            Circle(1.1)
-    extrude(amount=4.0, mode=Mode.SUBTRACT)
 
     # Retro Macintosh Side microUSB Port Window + 1.0 mm Outer Plug Relief Bay on LEFT wall (X=-40.0)
     with Locations((-CRT_W / 2.0, ESP32_Y, ESP32_SHELF_Z + 3.5)):
@@ -655,12 +686,12 @@ with BuildPart() as p_crt_back:
         Box(46.0, 1.4, 2.0)
     with Locations((0.0, CRT_SPLIT_Y - 0.7, CRT_Z1 - WALL - 1.4)):
         Box(46.0, 1.4, 2.0)
-    # 4x M3 Clearance Holes + 3.9 mm Counterbores (flush M3x6 screw heads!)
+    # 4x M3 Clearance Holes + 4.2 mm Counterbores (gives 4.2 mm = 8.4 full M3 turns in PRINT_05!)
     for (sx, sz) in CRT_SCREW_PTS:
         with Locations(Pos(sx, CRT_SPLIT_Y + 3.0, sz) * Rot(90, 0, 0)):
-            Cylinder(radius=1.7, height=10.0, mode=Mode.SUBTRACT)
-        with Locations(Pos(sx, CRT_SPLIT_Y + 4.1, sz) * Rot(90, 0, 0)):
-            Cylinder(radius=3.3, height=4.0, mode=Mode.SUBTRACT)
+            Cylinder(radius=1.65, height=10.0, mode=Mode.SUBTRACT)
+        with Locations(Pos(sx, CRT_SPLIT_Y + 4.0, sz) * Rot(90, 0, 0)):
+            Cylinder(radius=3.4, height=4.4, mode=Mode.SUBTRACT)
     # Upper & lower passive convection vent slots
     for vz in (108.0, 112.5, 117.0):
         with Locations((0, CRT_SPLIT_Y + 3.0, vz)):
@@ -814,14 +845,14 @@ elec_ttp223.color = Color(0.12, 0.56, 0.86)
 fasteners = []
 for i, (sx, sy) in enumerate(BASE_SCREW_PTS, start=1):
     sc = SocketHeadCapScrew(size="M3-0.5", length=6.0, fastener_type="iso4762", simple=True)
-    sc = sc.moved(Pos(sx, sy, FOOT_H + 1.0) * Rot(180, 0, 0))
+    sc = sc.moved(Pos(sx, sy, FOOT_H + 1.2) * Rot(180, 0, 0))
     sc.label = f"FASTENER_M3x6_base_{i}"
     sc.color = Color(0.76, 0.80, 0.85)
     fasteners.append(sc)
 
 for i, sx in enumerate((-NECK_SCREW_X, NECK_SCREW_X), start=1):
     sc = SocketHeadCapScrew(size="M3-0.5", length=6.0, fastener_type="iso4762", simple=True)
-    sc = sc.moved(Pos(sx, 0.0, NECK_FLANGE_Z0 + 1.0) * Rot(180, 0, 0))
+    sc = sc.moved(Pos(sx, 0.0, NECK_FLANGE_Z0 + 1.2) * Rot(180, 0, 0))
     sc.label = f"FASTENER_M3x6_neck_{i}"
     sc.color = Color(0.76, 0.80, 0.85)
     fasteners.append(sc)
@@ -835,7 +866,7 @@ for i, sy in enumerate((-NECK_GEAR_SCREW_Y, NECK_GEAR_SCREW_Y), start=1):
 
 for i, (sx, sz) in enumerate(CRT_SCREW_PTS, start=1):
     sc = SocketHeadCapScrew(size="M3-0.5", length=6.0, fastener_type="iso4762", simple=True)
-    sc = sc.moved(Pos(sx, CRT_SPLIT_Y + 2.1, sz) * Rot(-90, 0, 0))
+    sc = sc.moved(Pos(sx, CRT_SPLIT_Y + 1.8, sz) * Rot(-90, 0, 0))
     sc.label = f"FASTENER_M3x6_crt_back_{i}"
     sc.color = Color(0.76, 0.80, 0.85)
     fasteners.append(sc)
@@ -920,3 +951,4 @@ result = Compound(
         elec_ttp223,
     ] + fasteners,
 )
+export_step(result, os.path.join(STEP_DIR, "DeskBot_1984_v2_Assembly.step"))

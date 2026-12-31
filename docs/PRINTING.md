@@ -1,6 +1,6 @@
 # 3D Printing Guide
 
-DeskBot 1984 consists of 10 FDM-printable parts designed around a standard `0.4 mm` nozzle and `PLA` or `PLA+` filament. All screw bosses (`Ø2.85 mm`) are tuned for direct M3 self-tapping without brass heat-set inserts.
+DeskBot 1984 consists of 10 FDM-printable parts designed around a standard `0.4 mm` nozzle and `PLA` or `PLA+` filament. All 12 screw bosses use an anti-strip 3-lobe self-locking profile (`Ø2.48 mm` inscribed crush ribs + 3x `Ø3.06 mm` plastic-relief flutes + 45-degree lead-in chamfer inside `Ø8.6 mm` reinforced walls) so steel `M3x6` screws cut full-depth threads directly into PLA+ and stay locked without brass heat-set inserts or nuts.
 
 ![10-Part Print Plate](../assets/print_plate_layout.png)
 
@@ -44,4 +44,6 @@ Total CAD solid volume across all 10 parts is `188.5 cm³`. With 3 walls and 20%
 
 1. **Neck gear key fit (`PRINT_04A` + `PRINT_04B`):** `PRINT_04B` should slide onto the 4-flat keyed tip of `PRINT_04A` with light finger pressure. If your printer over-extrudes, run a few passes of 400-grit sandpaper on the four flats.
 2. **Gear mesh (`PRINT_03` + `PRINT_04B`):** center distance is `25.0 mm` (`(16 + 24) * 1.25 / 2`) with `0.15 mm` radial clearance. Spin both gears together by hand before mounting the servo to knock off any first-layer burrs.
-3. **M3 screw bosses:** pre-thread one `M3x6` screw halfway into each of the 12 printed bosses (`4` on `PRINT_02`, `4` on `PRINT_05` floor, `4` on `PRINT_05` rear corners) before installing electronics so plastic shavings fall out cleanly.
+3. **Anti-strip 3-lobe M3 bosses:** pre-tap each of the 12 trilobular bosses slowly by hand (`4` in `PRINT_02`, `2` in `PRINT_04A`, `2` in `PRINT_05` floor, `4` in `PRINT_05` rear corners) with one `M3x6` screw before final assembly. Turn half a turn in, quarter turn back so the steel threads cut crisp grooves into the 3 PLA+ crush ribs while displaced plastic collects in the 3 relief flutes. Do not use a power drill.
+
+![Anti-Strip 3-Lobe M3 Self-Locking Boss](../assets/trilobe_m3_boss_detail.png)

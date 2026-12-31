@@ -23,7 +23,7 @@ Open the live online viewer at [ingvartrade.github.io/tabel-asisstent-1994/viewe
 | Overall footprint | `92.0 x 82.4 x 131.4 mm` (`W x D x H`, including boots and top touch keycap) |
 | Printable parts | 10 FDM parts (`188.5 cm³` total CAD volume, ~130-150 g PLA+ with 3 walls / 20% gyroid) |
 | Single build-plate layout | `182.0 x 207.0 x 60.0 mm` (fits standard `220 x 220 mm` beds such as Ender-3 / Prusa / Bambu A1) |
-| Fastener standardization | One screw size for the entire robot: `12x M3x6 mm` socket/pan-head screws (plus included SG-90 screws) |
+| Fastener standardization | One screw size for the entire robot: `12x M3x6 mm` into anti-strip 3-lobe self-locking PLA+ bosses (no brass inserts or nuts needed) |
 | Head motion | Left-right pan driven by an `SG-90` 180-degree micro servo via `16T:24T` involute gears (`m = 1.25`) |
 | Audio hardware | `Adafruit SPH0645LM4H` I2S MEMS mic (I2S0, 3.3V) + `DFRobot MAX98357` I2S amp (I2S1, 5V) + `MG24-15` 0.5W speaker |
 | Display and input | `0.96"` I2C SSD1306 OLED (press-fit on 4 printed pegs) + `DFRobot Gravity DFR0030` capacitive touch sensor |
@@ -107,7 +107,7 @@ python cad/deskbot_1984_cad.py
 python cad/deskbot_1984_wired_cad.py
 ```
 
-Key design constants sit at the top of `cad/deskbot_1984_cad.py` (`BASE_W`, `BASE_D`, `BASE_H`, `CRT_W`, `CRT_D`, `CRT_H`, gear module `M_GEAR = 1.25`, and screw boss diameters `M3_BOSS_D = 2.85 mm` for direct self-tapping in PLA+).
+Key design constants sit at the top of `cad/deskbot_1984_cad.py` (`BASE_W`, `BASE_D`, `BASE_H`, `CRT_W`, `CRT_D`, `CRT_H`, gear module `PAN_M = 1.25`, and `make_m3_trilobe_cutter` for the 12 anti-strip 3-lobe M3 bosses: `Ø2.48 mm` crush ribs + `Ø3.06 mm` plastic-relief flutes + 45-degree lead-in chamfers).
 
 ## License
 
